@@ -1,0 +1,16 @@
+@PACKAGE_INIT@
+
+# Exported targets for Qwt
+include("${CMAKE_CURRENT_LIST_DIR}/QwtTargets.cmake")
+
+# Optional helpers (set variables for legacy consumers)
+get_target_property(_qwt_includes Qwt::Qwt INTERFACE_INCLUDE_DIRECTORIES)
+get_target_property(_qwt_lib      Qwt::Qwt IMPORTED_LOCATION)
+
+# Back-compat variables (non-namespaced consumers)
+set(Qwt_FOUND TRUE)
+set(Qwt_INCLUDE_DIR  "${_qwt_includes}")
+set(Qwt_LIBRARIES    "${_qwt_lib}")
+
+# Require components if you ever add them (not needed now)
+check_required_components(Qwt)
