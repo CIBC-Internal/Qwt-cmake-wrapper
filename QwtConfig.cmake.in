@@ -1,16 +1,28 @@
 @PACKAGE_INIT@
 
-# Exported targets for Qwt
 include("${CMAKE_CURRENT_LIST_DIR}/QwtTargets.cmake")
 
+# Backward-compat target alias: create Qwt::Qwt if only Qwt::qwt exists
+if(TARGET Qwt::qwt AND NOT TARGET Qwt::Qwt)
+  add_library(Qwt::Qwt INTERFACE IMPORTED)
+  target_link_libraries(Qwt::Qwt INTERFACE Qwt::qwt)
+endif()
+
 # Optional helpers (set variables for legacy consumers)
-get_target_property(_qwt_includes Qwt::Qwt INTERFACE_INCLUDE_DIRECTORIES)
-get_target_property(_qwt_lib      Qwt::Qwt IMPORTED_LOCATION)
+# Prefer whichever target actually exists
+set(_qwt_target "Qwt::Qwt")
+if(NOT TARGET ${_qwt_target})
+  set(_qwt_target "Qwt::qwt")
+endif()
+
+get_target_property(_qwt_includes ${_qwt_target} INTERFACE_INCLUDE_DIRECTORIES)
+
+# IMPORTED_LOCATION may be config-specific on multi-config generators; IMPORTED_LOCATION is fine for now.
+get_target_property(_qwt_lib ${_qwt_target} IMPORTED_LOCATION)
 
 # Back-compat variables (non-namespaced consumers)
 set(Qwt_FOUND TRUE)
 set(Qwt_INCLUDE_DIR  "${_qwt_includes}")
 set(Qwt_LIBRARIES    "${_qwt_lib}")
 
-# Require components if you ever add them (not needed now)
 check_required_components(Qwt)
