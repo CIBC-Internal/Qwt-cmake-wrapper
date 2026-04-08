@@ -54,6 +54,12 @@ set(CMAKE_AUTOUIC ON)
 add_library(qwt ${QWT_SRC} ${QWT_HDR} ${QWT_API})
 add_library(Qwt::Qwt ALIAS qwt)
 
+target_compile_definitions(qwt
+  PUBLIC
+    QWT_STATIC
+    QWT_NO_DLL
+)
+
 target_link_libraries(qwt PUBLIC ${_qt_links})
 
 # Public includes: install headers under include/qwt so users can #include <qwt_plot.h>
