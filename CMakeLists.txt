@@ -1,8 +1,19 @@
 cmake_minimum_required(VERSION 3.16)
 project(QwtWrapper LANGUAGES CXX)
 
-# Allow callers to pin upstream Qwt tag/branch
-set(QWT_GIT_TAG "v6.3.0" CACHE STRING "Qwt git tag/branch to fetch")
+# Upstream Qwt release to build. Sources come from the official release
+# tarball, checked against QWT_URL_HASH. (The SourceForge git repository the
+# wrapper used to clone, git.code.sf.net/p/qwt/git, no longer exists.)
+# When bumping QWT_VERSION, update QWT_URL_HASH too.
+set(QWT_VERSION "6.3.0" CACHE STRING "Upstream Qwt release version")
+set(QWT_URL
+  "https://downloads.sourceforge.net/project/qwt/qwt/${QWT_VERSION}/qwt-${QWT_VERSION}.tar.bz2"
+  CACHE STRING "Upstream Qwt release tarball URL")
+set(QWT_URL_HASH
+  "SHA256=dcb085896c28aaec5518cbc08c0ee2b4e60ada7ac929d82639f6189851a6129a"
+  CACHE STRING "Hash of the Qwt release tarball")
+# To build from an already unpacked tree instead (offline builds), pass
+# -DFETCHCONTENT_SOURCE_DIR_QWT_UPSTREAM=/path/to/qwt-<version>.
 
 # Option to include Qwt's OpenGL canvas classes (OFF by default; avoids legacy qgl.h)
 option(QWT_WITH_OPENGL "Build Qwt OpenGL canvas classes" OFF)
@@ -25,10 +36,12 @@ endif()
 
 # ---- Fetch official Qwt sources (upstream is qmake-only) ----
 include(FetchContent)
+if(POLICY CMP0135)
+  cmake_policy(SET CMP0135 NEW)  # extracted files get extraction-time timestamps
+endif()
 FetchContent_Declare(qwt_upstream
-  GIT_REPOSITORY https://git.code.sf.net/p/qwt/git
-  GIT_TAG        ${QWT_GIT_TAG}
-  GIT_SHALLOW    1
+  URL      ${QWT_URL}
+  URL_HASH ${QWT_URL_HASH}
 )
 FetchContent_MakeAvailable(qwt_upstream)
 
@@ -102,8 +115,8 @@ install(EXPORT QwtTargets
 
 include(CMakePackageConfigHelpers)
 
-# Hardcode wrapper version for now; adjust as you bump your wrapper tags
-set(_QWT_WRAPPER_VERSION "6.3.0")
+# Package version follows the upstream Qwt release
+set(_QWT_WRAPPER_VERSION "${QWT_VERSION}")
 
 configure_package_config_file(
   "${CMAKE_CURRENT_LIST_DIR}/QwtConfig.cmake.in"
